@@ -1,0 +1,23 @@
+# Python environment
+[environment]
+python-version = "3.14"
+python-platform = "all"
+
+# Source discovery
+[src]
+respect-ignore-files = true
+exclude = [
+    ".venv",
+    "build",
+    "dist",
+    "**/__pycache__",
+]
+
+# Type checking
+[rules]
+possibly-unresolved-reference = "warn"
+
+# Terminal diagnostics
+[terminal]
+output-format = "full"
+error-on-warning = false
