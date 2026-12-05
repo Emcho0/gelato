@@ -44,3 +44,13 @@ Currently, two modules are under development: the theming module and the package
 ## Installation and usage
 
 Installation and usage instructions will be available once the modules work as intended, rather than relying on mock implementations.
+
+## Development
+Requirements:
+- uv (tested with version 0.13.10)
+
+To test the funcionality:
+
+```bash
+uv run gelato <command>
+```
