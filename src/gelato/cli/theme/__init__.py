@@ -1,5 +1,6 @@
 import typer
 
+from gelato.cli.theme.add import add
 from gelato.cli.theme.apply import apply
 
 app = typer.Typer(
@@ -8,3 +9,4 @@ app = typer.Typer(
 )
 
 app.command()(apply)
+app.command()(add)

@@ -26,8 +26,10 @@ Currently, two modules are under development: the theming module and the package
 
 ### Currently works
 
-- Mock installation of apps and application of themes
+- Mock installation of apps
 - Visualisation of operation progress
+- Adding themes to Windows Terminal
+- Clear feedback during theme installation
 
 ### Planned
 
