@@ -1,6 +1,8 @@
+import typer
 from rich.markup import escape
 
-from gelato.cli.ui.progress import console, print_header, simulate_progress
+from gelato.cli.ui.progress import console, print_header
+from gelato.theme.theme_manager import ThemeManager
 
 
 def apply(theme_name: str, theme_variant: str, app_name: str) -> None:
@@ -10,15 +12,17 @@ def apply(theme_name: str, theme_variant: str, app_name: str) -> None:
 
     print_header("Theme application")
 
-    console.print(f"[dim]Applying[/] [cyan]{theme}[/] [dim]to {application}[/]")
+    try:
+        manager = ThemeManager(theme_name, theme_variant, app_name)
 
-    simulate_progress(
-        [
-            ("Resolving", 0.5),
-            ("Fetching", 1.0),
-            ("Preparing", 0.5),
-            ("Applying", 1.0),
-        ]
-    )
+        console.print(f"[dim]Fetching[/] [cyan]{theme}[/] [dim]for {application}[/]")
 
-    console.print(f"[green]✓[/] Applied {theme} for {application} successfully")
+        with console.status("Fetching theme..."):
+            theme_data = manager.fetch_theme()
+
+    except (OSError, ValueError) as error:
+        console.print(f"[red]✗[/] {escape(str(error))}")
+        raise typer.Exit(code=1) from error
+
+    console.print(f"[green]✓[/] Fetched {theme} successfully")
+    console.print(theme_data)
