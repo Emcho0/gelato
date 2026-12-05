@@ -149,3 +149,16 @@ def simulate_installation(packages: list[str]) -> None:
                 break
 
             time.sleep(1 / 30)
+
+
+def print_execution_time(elapsed: int) -> None:
+    """Display execution time in milliseconds or seconds."""
+    if elapsed < 1_000_000_000:
+        duration = f"{elapsed / 1_000_000:.2f}ms"
+    else:
+        duration = f"{elapsed / 1_000_000_000:.2f}s"
+
+    console.print(
+        f"[dim]Completed in[/] [cyan]{duration}[/]",
+        highlight=False,
+    )
