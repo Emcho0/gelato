@@ -1,6 +1,6 @@
 from rich.markup import escape
 
-from gelato.progress import console, print_header, simulate_progress
+from gelato.cli.ui.progress import console, print_header, simulate_progress
 
 
 def apply(theme_name: str, theme_variant: str, app_name: str) -> None:
