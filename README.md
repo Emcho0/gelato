@@ -19,7 +19,8 @@ Extend `gelato` your way - no need to install separate tools when the same funct
 
 ## Project anti-goals
 
-- Currently none, since this is a small work-in-progress project that will grow over time.
+Not yet formally defined, as Gelato is still in its early stages of development.
+
 ## Project status
 
 Currently, two modules are under development: the theming module and the package management module (which will later be split into separate `tool` and `app` namespaces).
@@ -30,6 +31,10 @@ Currently, two modules are under development: the theming module and the package
 - Visualisation of operation progress
 - Adding themes to Windows Terminal
 - Clear feedback during theme installation
+- Theme application and removal
+- Automatic fallback to Campbell when removing the active default theme
+- Configuration backups before modifications
+- Adaptive execution time display
 
 ### Planned
 
@@ -46,11 +51,25 @@ Currently, two modules are under development: the theming module and the package
 Installation and usage instructions will be available once the modules work as intended, rather than relying on mock implementations.
 
 ## Development
+
 Requirements:
 - uv (tested with version 0.13.10)
 
-To test the funcionality:
+To test the functionality:
 
 ```bash
 uv run gelato <command>
+```
+
+To install Gelato locally in editable mode:
+
+```bash
+uv tool install --editable .
+gelato <command>
+```
+
+To uninstall the editable installation:
+
+```bash
+uv tool uninstall gelato
 ```
