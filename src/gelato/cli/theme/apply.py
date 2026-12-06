@@ -19,15 +19,14 @@ def apply(theme_name: str, theme_variant: str, app_name: str) -> None:
         start = perf_counter_ns()
         manager = ThemeManager(theme_name, theme_variant, app_name)
 
-        console.print(f"[dim]Fetching[/] [cyan]{theme}[/] [dim]for {application}[/]")
+        console.print(f"[dim]Applying[/] [cyan]{theme}[/] [dim]to {application}[/]")
 
-        with console.status("Fetching theme..."):
-            theme_data = manager.fetch_theme()
+        with console.status("Applying theme..."):
+            manager.apply_theme()
 
-    except (OSError, ValueError) as error:
+        console.print(f"[green]✓[/] Applied {theme} successfully")
+        print_execution_time(elapsed_time(start))
+
+    except (OSError, ValueError, NotImplementedError) as error:
         console.print(f"[red]✗[/] {escape(str(error))}")
         raise typer.Exit(code=1) from error
-
-    console.print(f"[green]✓[/] Fetched {theme} successfully")
-    console.print(theme_data)
-    print_execution_time(elapsed_time(start))

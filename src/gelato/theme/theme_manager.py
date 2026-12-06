@@ -1,7 +1,9 @@
 import json
 import os
+import shutil
 import tomllib
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import requests
 
@@ -46,6 +48,18 @@ class ThemeManager:
             f"Unsupported theme port: {self.theme_name}-{self.theme_variant} for {self.app_port}"
         )
 
+    # Resolve the Windows Terminal theme fragment path.
+    # Not applicable for other terminal applications
+    def _resolve_fragment_path(self) -> Path:
+        return (
+            Path(os.environ["LOCALAPPDATA"])
+            / "Microsoft"
+            / "Windows Terminal"
+            / "Fragments"
+            / "Gelato"
+            / f"{self.theme_name}-{self.theme_variant}.json"
+        )
+
     def fetch_theme(self) -> dict[str, object]:
         if self.app_port == "wt":
             validate_os(["Windows"])
@@ -63,32 +77,188 @@ class ThemeManager:
     def add_theme(self, theme_data: dict[str, object]) -> None:
         if self.app_port == "wt":
             validate_os(["Windows"])
-            # JSON fragments are specific to Windows Terminal (Stable edition).
-            # Other terminals may require different paths and configuration formats.
-            fragment_dir = (
-                Path(os.environ["LOCALAPPDATA"])
-                / "Microsoft"
-                / "Windows Terminal"
-                / "Fragments"
-                / "Gelato"
-            )
 
-            fragment_dir.mkdir(parents=True, exist_ok=True)
+            fragment_path = self._resolve_fragment_path()
+            fragment_path.parent.mkdir(parents=True, exist_ok=True)
 
-            file_path = fragment_dir / f"{self.theme_name}-{self.theme_variant}.json"
-
-            with file_path.open("w", encoding="utf-8") as file:
+            with fragment_path.open("w", encoding="utf-8") as file:
                 json.dump({"schemes": [theme_data]}, file, indent=4)
 
         else:
             raise NotImplementedError(f"Theme adding is not supported for {self.app_port}")
 
-    # Applying the theme is not supported, do not run this command
     def apply_theme(self) -> None:
-        raise NotImplementedError
+        """Apply an installed theme to the desired application."""
+        if self.app_port == "wt":
+            validate_os(["Windows"])
 
-    # Load available themes from the local ports.toml registry
-    # A hosted Gelato registry will be available in the future
+            fragment_path = self._resolve_fragment_path()
+
+            if not fragment_path.is_file():
+                raise ValueError("Theme must be added before applying it")
+
+            with fragment_path.open("r", encoding="utf-8") as file:
+                fragment = json.load(file)
+
+            if not isinstance(fragment, dict):
+                raise ValueError("Invalid theme fragment")
+
+            schemes = fragment.get("schemes")
+
+            if not isinstance(schemes, list) or not schemes:
+                raise ValueError("Invalid theme fragment")
+
+            if not isinstance(schemes[0], dict):
+                raise ValueError("Invalid theme scheme")
+
+            scheme_name = schemes[0].get("name")
+
+            if not isinstance(scheme_name, str) or not scheme_name:
+                raise ValueError("Invalid scheme name")
+
+            settings_path = (
+                Path(os.environ["LOCALAPPDATA"])
+                / "Packages"
+                / "Microsoft.WindowsTerminal_8wekyb3d8bbwe"
+                / "LocalState"
+                / "settings.json"
+            )
+
+            with settings_path.open("r", encoding="utf-8") as file:
+                settings = json.load(file)
+
+            if not isinstance(settings, dict):
+                raise ValueError("Invalid settings format")
+
+            profiles = settings.setdefault("profiles", {})
+
+            if not isinstance(profiles, dict):
+                raise ValueError("Invalid profiles format")
+
+            defaults = profiles.setdefault("defaults", {})
+
+            if not isinstance(defaults, dict):
+                raise ValueError("Invalid profile defaults")
+
+            defaults["colorScheme"] = scheme_name
+
+            # Back up the original configuration.
+            shutil.copy2(
+                settings_path,
+                settings_path.with_suffix(".json.bak"),
+            )
+
+            # Safely replace the configuration file.
+            temp_path: Path | None = None
+
+            try:
+                with NamedTemporaryFile(
+                    mode="w",
+                    encoding="utf-8",
+                    dir=settings_path.parent,
+                    delete=False,
+                ) as file:
+                    temp_path = Path(file.name)
+                    json.dump(settings, file, indent=4)
+
+                temp_path.replace(settings_path)
+
+            finally:
+                if temp_path is not None:
+                    temp_path.unlink(missing_ok=True)
+
+        else:
+            raise NotImplementedError(f"Theme application is not supported for {self.app_port}")
+
+    def remove_theme(self) -> None:
+        if self.app_port == "wt":
+            validate_os(["Windows"])
+
+            fragment_path = self._resolve_fragment_path()
+
+            if not fragment_path.is_file():
+                raise ValueError("Theme is not installed")
+
+            with fragment_path.open("r", encoding="utf-8") as file:
+                fragment = json.load(file)
+
+            if not isinstance(fragment, dict):
+                raise ValueError("Invalid theme fragment")
+
+            schemes = fragment.get("schemes")
+
+            if not isinstance(schemes, list) or not schemes:
+                raise ValueError("Invalid theme fragment")
+
+            if not isinstance(schemes[0], dict):
+                raise ValueError("Invalid theme scheme")
+
+            scheme_name = schemes[0].get("name")
+
+            if not isinstance(scheme_name, str) or not scheme_name:
+                raise ValueError("Invalid scheme name")
+
+            settings_path = (
+                Path(os.environ["LOCALAPPDATA"])
+                / "Packages"
+                / "Microsoft.WindowsTerminal_8wekyb3d8bbwe"
+                / "LocalState"
+                / "settings.json"
+            )
+
+            with settings_path.open("r", encoding="utf-8") as file:
+                settings = json.load(file)
+
+            if not isinstance(settings, dict):
+                raise ValueError("Invalid settings format")
+
+            profiles = settings.setdefault("profiles", {})
+
+            if not isinstance(profiles, dict):
+                raise ValueError("Invalid profiles format")
+
+            defaults = profiles.setdefault("defaults", {})
+
+            if not isinstance(defaults, dict):
+                raise ValueError("Invalid profile defaults")
+
+            # Switch to Campbell if the theme is currently in use.
+            if defaults.get("colorScheme") == scheme_name:
+                defaults["colorScheme"] = "Campbell"
+
+                # Back up the original configuration.
+                shutil.copy2(
+                    settings_path,
+                    settings_path.with_suffix(".json.bak"),
+                )
+
+                # Safely replace the configuration file.
+                temp_path: Path | None = None
+
+                try:
+                    with NamedTemporaryFile(
+                        mode="w",
+                        encoding="utf-8",
+                        dir=settings_path.parent,
+                        delete=False,
+                    ) as file:
+                        temp_path = Path(file.name)
+                        json.dump(settings, file, indent=4)
+
+                    temp_path.replace(settings_path)
+
+                finally:
+                    if temp_path is not None:
+                        temp_path.unlink(missing_ok=True)
+
+            # Remove the installed theme fragment.
+            fragment_path.unlink()
+
+        else:
+            raise NotImplementedError(f"Theme removal is not supported for {self.app_port}")
+
+    # Load available themes from the local ports.toml registry.
+    # A hosted Gelato registry will be available in the future.
     @staticmethod
     def get_available_themes() -> list[dict[str, str]]:
         path = Path(__file__).with_name("ports.toml")

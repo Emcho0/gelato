@@ -30,7 +30,6 @@ def add(theme_name: str, theme_variant: str, app_name: str) -> None:
             manager.add_theme(theme_data)
 
         console.print(f"[green]✓[/] Added {theme} successfully")
-        console.print("[yellow]![/]  Restart Windows Terminal to load the theme.")
         print_execution_time(elapsed_time(start))
     except (OSError, ValueError, NotImplementedError) as error:
         console.print(f"[red]✗[/] {escape(str(error))}")
