@@ -1,5 +1,12 @@
 # Gelato - environment manager of the future
-
+> [!WARNING]
+> This repository is archived due to the maintenance complexity of the planned Python and Rust hybrid architecture.
+>
+> Gelato served as a functional Python prototype. Development will continue under **Lutma**, a fully Rust-based implementation focused on performance, maintainability and simpler distribution.
+>
+> The project is also being renamed to avoid naming conflicts with [usegelato/gelato](https://github.com/usegelato/gelato).
+>
+> The original vision remains unchanged.
 ## What is Gelato?
 
 Gelato is not your typical manager. It aims to install apps (locally or globally) and manage themes for your apps (select apps only, not every app is supported).
